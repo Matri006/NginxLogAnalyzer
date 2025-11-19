@@ -1,10 +1,11 @@
 package academy;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 public record LogEntry(
     String ip,
-    LocalDateTime time,
+    OffsetDateTime time,
     String method,
     String resource,
     String protocol,

@@ -8,20 +8,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FileResolver {
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
-    public List<Log> resolveOne(String path) throws IOException {
+    public List<String> resolveOne(String path) throws IOException {
         if(isUrl(path)) return loadFromUrl(path);
         else return loadFromFile(path);
     }
 
-    public List<Log> resolveMany(String[] paths) throws IOException {
-        List<Log> res = new ArrayList<>();
+    public Map<String, List<String>> resolveMany(List<String> paths) throws IOException {
+        Map<String, List<String>> res = new HashMap<>();
         for(String path: paths){
-            res.addAll(resolveOne(path));
+            List<String> lines = resolveOne(path);
+            res.put(path, lines);
         }
         return res;
     }
@@ -30,29 +33,29 @@ public class FileResolver {
         return (path.startsWith("http://") || path.startsWith("https://"));
     }
 
-    private List<Log> loadFromUrl(String url){
+    private List<String> loadFromUrl(String url){
         try{
             HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if(response.statusCode() != 200) throw new RuntimeException("Ошибка загрузки из " + url + ", код ошибки: " + response.statusCode());
-            List<Log> res = new ArrayList<>();
+            List<String> res = new ArrayList<>();
             for(String line: response.body().split("\n")){
-                res.add(new Log(line, url));
+                res.add(line);
             }
             return res;
         } catch (IOException | InterruptedException e) {
             throw new RuntimeException("Ошибка загрузки файла из " + url, e);
         }
     }
-    private List<Log> loadFromFile(String path) throws IOException {
+    private List<String> loadFromFile(String path) throws IOException {
         try {
             Path p = Path.of(path);
             List<String> lines = Files.readAllLines(p, StandardCharsets.UTF_8);
-            List<Log> res = new ArrayList<>();
+            List<String> res = new ArrayList<>();
             for(String line: lines){
-                res.add(new Log(line, path));
+                res.add(line);
             }
             return res;
         } catch (IOException e){

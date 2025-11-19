@@ -6,6 +6,15 @@ import java.time.LocalDateTime;
 public class ArgumentsParser {
     private static final Arguments arguments = new Arguments();
     private static final CommandLine cmd = new CommandLine(arguments);
+    public Arguments parse(String[] args){
+        try {
+            cmd.parseArgs(args);
+            validate(arguments);
+            return arguments;
+        } catch (RuntimeException e){
+            throw new RuntimeException("Ошибка парсинга аргументов командной строки: " + e.getMessage());
+        }
+    }
     private static void validate(Arguments a){
         String f = a.getFormat().toLowerCase();
         if (!(f.equals("json") || f.equals("markdown") || f.equals("adoc"))) {
