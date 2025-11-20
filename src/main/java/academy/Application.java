@@ -48,6 +48,7 @@ public class Application implements Runnable {
         }
         Statistic statistic = collector.buildStatistic();
         System.out.println(new MDFormatter().format(statistic));
+        System.out.println(new JsonFormatter().format(statistic));
         int exitCode = new CommandLine(new Application()).execute(args);
         System.exit(exitCode);
 
