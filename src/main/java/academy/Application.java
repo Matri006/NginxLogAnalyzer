@@ -4,6 +4,8 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,30 +14,54 @@ import java.util.Optional;
 
 @Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
 public class Application implements Runnable {
+    @CommandLine.Option(names = {"--path", "-p"}, required = true, description = "")
+    private static List<String> paths;
+    @CommandLine.Option(names ={"--format", "-f"}, required = true, description = "")
+    private static String format;
+    @CommandLine.Option(names ={"--output", "-o"}, required = true, description = "")
+    private static Path output;
+    @CommandLine.Option(names ={"--from"}, required = true, description = "")
+    private static LocalDateTime from;
+    @CommandLine.Option(names ={"--to"}, required = true, description = "")
+    private static LocalDateTime to;
 
-    public static void main(String[] args) throws IOException {
-        ArgumentsParser parser = new ArgumentsParser();
-        FileResolver resolver = new FileResolver();
-        NginxLogParser nginxLogParser = new NginxLogParser();
-        StatisticsCollector collector = new StatisticsCollector();
-        Arguments arguments;
-        try{
-            arguments = parser.parse(args);
+    private static final FileResolver resolver = new FileResolver();
+    private static final NginxLogParser nginxLogParser = new NginxLogParser();
+    private static final StatisticsCollector collector = new StatisticsCollector();
 
-        } catch (RuntimeException e) {
+    public static void main(String[] args) {
+        int exitCode = new CommandLine(new Application()).execute(args);
+        System.exit(exitCode);
+    }
+
+    @Override
+    public void run()  {
+        Arguments arguments = new Arguments(
+            paths,
+            format,
+            output,
+            from,
+            to
+        );
+        ArgumentsValidator.validate(arguments);
+        LogFilter filter = new LogFilter(from, to);
+        Map<String, List<String>> resolve = null;
+        try {
+            resolve = resolver.resolveMany(paths);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        Map<String, List<String>> resolve = resolver.resolveMany(arguments.getPaths());
         System.out.println(resolve);
         Map<String, List<LogEntry>> logs = new HashMap<>();
         for(Map.Entry<String, List<String>> entry: resolve.entrySet()){
             String source = entry.getKey();
             List<LogEntry> sourceLogs = new ArrayList<>();
             for(String line: entry.getValue()){
-                System.out.println("Попытка парсинга: [" + line + "]");
                 Optional<LogEntry> parsed = nginxLogParser.parse(line);
-                System.out.println("Результат parse(): " + parsed);
-                parsed.ifPresent(sourceLogs::add);
+                if (parsed.isPresent()) {
+                    LogEntry log = parsed.get();
+                    if (filter.check(log)) sourceLogs.add(log);
+                }
             }
             logs.put(source, sourceLogs);
             System.out.println(sourceLogs);
@@ -49,13 +75,5 @@ public class Application implements Runnable {
         Statistic statistic = collector.buildStatistic();
         System.out.println(new MDFormatter().format(statistic));
         System.out.println(new JsonFormatter().format(statistic));
-        int exitCode = new CommandLine(new Application()).execute(args);
-        System.exit(exitCode);
-
-    }
-
-    @Override
-    public void run() {
-        // реализуйте логику по парсингу лог-файлов :)
     }
 }
