@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 public class NginxLogParser {
 
-    private static final Logger log = LogManager.getLogger(NginxLogParser.class);
+    //private static final Logger log = LogManager.getLogger(NginxLogParser.class);
     private static final Pattern LOG_PATTERN = Pattern.compile(
         "(?<ip>\\S+) - - \\[(?<time>[^\\]]+)\\] " +
             "\"(?<method>\\S+) (?<resource>\\S+) (?<protocol>\\S+)\" " +
@@ -24,7 +24,7 @@ public class NginxLogParser {
         line = line.replace("\uFEFF", "").trim();
         Matcher matcher = LOG_PATTERN.matcher(line);
         if(!matcher.find()){
-            log.warn("Пропущена неверная строка: " + line);
+            //log.warn("Пропущена неверная строка: " + line);
             return Optional.empty();
         }
         try{
@@ -39,7 +39,7 @@ public class NginxLogParser {
             long bytes = "-".equals(sizeStr) ? 0L : Long.parseLong(sizeStr);
             return Optional.of(new LogEntry(ip, time, method, resource, protocol, status, bytes));
         } catch (Exception e){
-            log.warn("Ошибка парсинга строки: " + line, e);
+            //log.warn("Ошибка парсинга строки: " + line, e);
             return Optional.empty();
         }
     }

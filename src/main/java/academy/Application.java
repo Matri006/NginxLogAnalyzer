@@ -1,8 +1,11 @@
 package academy;
 
 import picocli.CommandLine;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.Command;
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -12,17 +15,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
+@Command(name = "NGINX log analyzer", version = "1.0", mixinStandardHelpOptions = true)
 public class Application implements Runnable {
-    @CommandLine.Option(names = {"--path", "-p"}, required = true, description = "")
+    @Option(names = {"--path", "-p"}, required = true, description = "")
     private static List<String> paths;
-    @CommandLine.Option(names ={"--format", "-f"}, required = true, description = "")
+    @Option(names ={"--format", "-f"}, required = true, description = "")
     private static String format;
-    @CommandLine.Option(names ={"--output", "-o"}, required = true, description = "")
+    @Option(names ={"--output", "-o"}, required = true, description = "")
     private static Path output;
-    @CommandLine.Option(names ={"--from"}, required = true, description = "")
+    @Option(names ={"--from"}, required = true, description = "")
     private static LocalDateTime from;
-    @CommandLine.Option(names ={"--to"}, required = true, description = "")
+    @Option(names ={"--to"}, required = true, description = "")
     private static LocalDateTime to;
 
     private static final FileResolver resolver = new FileResolver();
@@ -73,6 +76,36 @@ public class Application implements Runnable {
             }
         }
         Statistic statistic = collector.buildStatistic();
+        switch (format){
+            case "markdown" -> {
+                Formatter formatter = new MDFormatter();
+                String report = formatter.format(statistic);
+                try(BufferedWriter writer = new BufferedWriter(new FileWriter(output.toFile()))){
+                    writer.write(report);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            case "json" -> {
+                Formatter formatter = new JsonFormatter();
+                String report = formatter.format(statistic);
+                try(BufferedWriter writer = new BufferedWriter(new FileWriter(output.toFile()))){
+                    writer.write(report);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            case "adoc" -> {
+                Formatter formatter = new AdocFormatter();
+                String report = formatter.format(statistic);
+                try(BufferedWriter writer = new BufferedWriter(new FileWriter(output.toFile()))){
+                    writer.write(report);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
+        }
         System.out.println(new MDFormatter().format(statistic));
         System.out.println(new JsonFormatter().format(statistic));
     }
