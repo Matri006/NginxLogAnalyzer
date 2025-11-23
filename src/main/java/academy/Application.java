@@ -3,6 +3,7 @@ package academy;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ public class Application implements Runnable {
             for (String line : entry.getValue()) {
                 Optional<LogEntry> parsed = nginxLogParser.parse(line);
                 if (parsed.isPresent()) {
-                    LogEntry log = parsed.get();
+                    LogEntry log = parsed.orElseThrow();
                     if (filter.check(log)) sourceLogs.add(log);
                 }
             }
@@ -91,34 +92,31 @@ public class Application implements Runnable {
             }
         }
         Statistic statistic = collector.buildStatistic();
+        Formatter formatter;
+        String report = null;
         switch (format) {
             case "markdown" -> {
-                Formatter formatter = new MDFormatter();
-                String report = formatter.format(statistic);
-                try (BufferedWriter writer = new BufferedWriter(new FileWriter(output.toFile()))) {
-                    writer.write(report);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                formatter = new MDFormatter();
+                report = formatter.format(statistic);
+                write(report);
             }
             case "json" -> {
-                Formatter formatter = new JsonFormatter();
-                String report = formatter.format(statistic);
-                try (BufferedWriter writer = new BufferedWriter(new FileWriter(output.toFile()))) {
-                    writer.write(report);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                formatter = new JsonFormatter();
+                report = formatter.format(statistic);
+                write(report);
             }
             case "adoc" -> {
-                Formatter formatter = new AdocFormatter();
-                String report = formatter.format(statistic);
-                try (BufferedWriter writer = new BufferedWriter(new FileWriter(output.toFile()))) {
-                    writer.write(report);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                formatter = new AdocFormatter();
+                report = formatter.format(statistic);
+                write(report);
             }
+        }
+    }
+    private void write(String report){
+        try (BufferedWriter writer = new BufferedWriter(Files.newBufferedWriter(output))) {
+            writer.write(report);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 }
