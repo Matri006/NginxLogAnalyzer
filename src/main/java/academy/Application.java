@@ -107,6 +107,12 @@ public class Application implements Runnable {
                 }
                 default -> throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
             }
+        } catch (IOException e) {
+            System.err.println("IO ошибка: " + e.getMessage());
+            throw new RuntimeException(e);
+        } catch (RuntimeException e) {
+            System.err.println("Ошибка валидации: " + e.getMessage());
+            throw e;
         } catch (Exception e) {
             System.err.println(e.getMessage());
             throw new RuntimeException(e);
