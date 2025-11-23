@@ -31,7 +31,7 @@ public class FileResolver {
     }
 
     private boolean isUrl(String path) {
-        return (path.startsWith("http://") || path.startsWith("https://"));
+        return path.startsWith("http://") || path.startsWith("https://");
     }
 
     private List<String> loadFromUrl(String url) {

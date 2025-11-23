@@ -45,7 +45,7 @@ public class StatisticsCollector {
                         e.getKey(),
                         LocalDate.parse(e.getKey()).getDayOfWeek().toString(),
                         e.getValue(),
-                        (e.getValue() * 100.0) / total))
+                        e.getValue() * 100.0 / total))
                 .sorted(Comparator.comparing(RequestPerDate::date))
                 .toList();
         return new Statistic(
