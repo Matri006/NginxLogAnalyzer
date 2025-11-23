@@ -1,7 +1,6 @@
 package academy;
 
 import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -112,7 +111,8 @@ public class Application implements Runnable {
             }
         }
     }
-    private void write(String report){
+
+    private void write(String report) {
         try (BufferedWriter writer = new BufferedWriter(Files.newBufferedWriter(output))) {
             writer.write(report);
         } catch (IOException e) {
