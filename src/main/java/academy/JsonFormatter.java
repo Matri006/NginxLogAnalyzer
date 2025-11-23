@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -20,8 +19,6 @@ public class JsonFormatter implements Formatter {
         Map<Integer, Long> responseCodes = statistic.responseCodes();
         List<RequestPerDate> requestPerDate = statistic.requestPerDate();
         List<String> protocols = statistic.protocols();
-        LocalDate from = statistic.from();
-        LocalDate to = statistic.to();
         ObjectMapper mapper = new ObjectMapper();
         mapper.enable(SerializationFeature.INDENT_OUTPUT);
         ObjectNode report = mapper.createObjectNode();

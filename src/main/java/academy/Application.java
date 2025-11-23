@@ -109,6 +109,7 @@ public class Application implements Runnable {
                 report = formatter.format(statistic);
                 write(report);
             }
+            default -> throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
         }
     }
 
