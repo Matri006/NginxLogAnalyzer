@@ -51,65 +51,65 @@ public class Application implements Runnable {
     private static final StatisticsCollector collector = new StatisticsCollector();
 
     public static void main(String[] args) {
-        int exitCode = new CommandLine(new Application()).execute(args);
-        System.exit(exitCode);
+        try {
+            int exitCode = new CommandLine(new Application()).execute(args);
+            System.exit(exitCode);
+        } catch (Exception e) {
+            System.err.println("Error " + e.getMessage());
+            System.exit(2);
+        }
     }
 
     @Override
     public void run() {
-        Arguments arguments = new Arguments(paths, format, output, from, to);
         try {
+            Arguments arguments = new Arguments(paths, format, output, from, to);
             ArgumentsValidator.validate(arguments);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        LogFilter filter = new LogFilter(from, to);
-        Map<String, List<String>> resolve = null;
-        try {
+            LogFilter filter = new LogFilter(from, to);
+            Map<String, List<String>> resolve = null;
             resolve = resolver.resolveMany(paths);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        System.out.println(resolve);
-        Map<String, List<LogEntry>> logs = new HashMap<>();
-        for (Map.Entry<String, List<String>> entry : resolve.entrySet()) {
-            String source = entry.getKey();
-            List<LogEntry> sourceLogs = new ArrayList<>();
-            for (String line : entry.getValue()) {
-                Optional<LogEntry> parsed = nginxLogParser.parse(line);
-                if (parsed.isPresent()) {
-                    LogEntry log = parsed.orElseThrow();
-                    if (filter.check(log)) sourceLogs.add(log);
+            Map<String, List<LogEntry>> logs = new HashMap<>();
+            for (Map.Entry<String, List<String>> entry : resolve.entrySet()) {
+                String source = entry.getKey();
+                List<LogEntry> sourceLogs = new ArrayList<>();
+                for (String line : entry.getValue()) {
+                    Optional<LogEntry> parsed = nginxLogParser.parse(line);
+                    if (parsed.isPresent()) {
+                        LogEntry log = parsed.orElseThrow();
+                        if (filter.check(log)) sourceLogs.add(log);
+                    }
+                }
+                logs.put(source, sourceLogs);
+            }
+            for (Map.Entry<String, List<LogEntry>> entry : logs.entrySet()) {
+                for (LogEntry log : entry.getValue()) {
+                    collector.getStat(log, entry.getKey());
                 }
             }
-            logs.put(source, sourceLogs);
-            System.out.println(sourceLogs);
-        }
-        for (Map.Entry<String, List<LogEntry>> entry : logs.entrySet()) {
-            for (LogEntry log : entry.getValue()) {
-                collector.getStat(log, entry.getKey());
+            Statistic statistic = collector.buildStatistic();
+            Formatter formatter;
+            String report = null;
+            switch (format) {
+                case "markdown" -> {
+                    formatter = new MDFormatter();
+                    report = formatter.format(statistic);
+                    write(report);
+                }
+                case "json" -> {
+                    formatter = new JsonFormatter();
+                    report = formatter.format(statistic);
+                    write(report);
+                }
+                case "adoc" -> {
+                    formatter = new AdocFormatter();
+                    report = formatter.format(statistic);
+                    write(report);
+                }
+                default -> throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
             }
-        }
-        Statistic statistic = collector.buildStatistic();
-        Formatter formatter;
-        String report = null;
-        switch (format) {
-            case "markdown" -> {
-                formatter = new MDFormatter();
-                report = formatter.format(statistic);
-                write(report);
-            }
-            case "json" -> {
-                formatter = new JsonFormatter();
-                report = formatter.format(statistic);
-                write(report);
-            }
-            case "adoc" -> {
-                formatter = new AdocFormatter();
-                report = formatter.format(statistic);
-                write(report);
-            }
-            default -> throw new IllegalArgumentException("Неподдерживаемый формат: " + format);
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 
