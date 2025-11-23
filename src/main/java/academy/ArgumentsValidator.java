@@ -1,11 +1,16 @@
 package academy;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class ArgumentsValidator {
 
-    public static void validate(Arguments args){
+    public static void validate(Arguments args) throws IOException {
+        if (Files.exists(args.output())) {
+            throw new IOException("Файл already exists " + args.output());
+        }
         checkFormat(args.format());
         checkOutput(args.format(), String.valueOf(args.output()));
         checkDate(args.from(), args.to());

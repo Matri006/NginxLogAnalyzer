@@ -46,7 +46,11 @@ public class Application implements Runnable {
             from,
             to
         );
-        ArgumentsValidator.validate(arguments);
+        try {
+            ArgumentsValidator.validate(arguments);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         LogFilter filter = new LogFilter(from, to);
         Map<String, List<String>> resolve = null;
         try {
@@ -104,9 +108,6 @@ public class Application implements Runnable {
                     throw new RuntimeException(e);
                 }
             }
-
         }
-        System.out.println(new MDFormatter().format(statistic));
-        System.out.println(new JsonFormatter().format(statistic));
     }
 }
