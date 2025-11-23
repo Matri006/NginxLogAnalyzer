@@ -5,16 +5,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.lang.reflect.Array;
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-public class JsonFormatter implements Formatter{
+public class JsonFormatter implements Formatter {
 
     @Override
-    public String format(Statistic statistic){
+    public String format(Statistic statistic) {
         List<String> files = statistic.files();
         Long totalRequestCount = statistic.totalRequestCount();
         ResponseSizeStats responseSizeInBytes = statistic.responseSizeInBytes();
@@ -28,18 +26,18 @@ public class JsonFormatter implements Formatter{
         mapper.enable(SerializationFeature.INDENT_OUTPUT);
         ObjectNode report = mapper.createObjectNode();
         ArrayNode jsonFiles = mapper.createArrayNode();
-        for(String file: files){
+        for (String file : files) {
             jsonFiles.add(file);
         }
-        report.set("files",jsonFiles);
+        report.set("files", jsonFiles);
         report.put("totalRequestsCount", totalRequestCount);
         ObjectNode responseSizeInBytesJson = mapper.createObjectNode();
         responseSizeInBytesJson.put("average", responseSizeInBytes.average());
         responseSizeInBytesJson.put("max", responseSizeInBytes.max());
         responseSizeInBytesJson.put("p95", responseSizeInBytes.p95());
-        report.set("responseSizeInBytes",responseSizeInBytesJson);
+        report.set("responseSizeInBytes", responseSizeInBytesJson);
         ArrayNode resourcesJson = mapper.createArrayNode();
-        for(Map.Entry<String, Long> entry: resources.entrySet()){
+        for (Map.Entry<String, Long> entry : resources.entrySet()) {
             ObjectNode obj = mapper.createObjectNode();
             obj.put("resource", entry.getKey());
             obj.put("totalRequestsCount", entry.getValue());
@@ -47,7 +45,7 @@ public class JsonFormatter implements Formatter{
         }
         report.set("resources", resourcesJson);
         ArrayNode responseCodesJson = mapper.createArrayNode();
-        for(Map.Entry<Integer, Long> entry: responseCodes.entrySet()){
+        for (Map.Entry<Integer, Long> entry : responseCodes.entrySet()) {
             ObjectNode el = mapper.createObjectNode();
             el.put("code", entry.getKey());
             el.put("totalResponsesCount", entry.getValue());
@@ -55,7 +53,7 @@ public class JsonFormatter implements Formatter{
         }
         report.set("responseCodes", responseCodesJson);
         ArrayNode requestsPerDateJson = mapper.createArrayNode();
-        for(RequestPerDate request: requestPerDate){
+        for (RequestPerDate request : requestPerDate) {
             ObjectNode obj = mapper.createObjectNode();
             obj.put("date", request.date());
             obj.put("weekday", request.weekday());
@@ -65,13 +63,13 @@ public class JsonFormatter implements Formatter{
         }
         report.set("requestsPerDate", requestsPerDateJson);
         ArrayNode uniqueProtocolsJson = mapper.createArrayNode();
-        for(String protocol: protocols){
+        for (String protocol : protocols) {
             uniqueProtocolsJson.add(protocol);
         }
         report.set("uniqueProtocols", uniqueProtocolsJson);
         try {
             return mapper.writeValueAsString(report);
-        } catch (JsonProcessingException e){
+        } catch (JsonProcessingException e) {
             throw new RuntimeException("Ошибка маппинга Json: " + e.getMessage());
         }
     }

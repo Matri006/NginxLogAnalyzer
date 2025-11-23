@@ -1,8 +1,3 @@
 package academy;
 
-public record ResponseSizeStats(
-    double average,
-    double max,
-    double p95
-) {
-}
+public record ResponseSizeStats(double average, double max, double p95) {}

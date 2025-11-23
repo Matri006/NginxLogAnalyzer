@@ -22,7 +22,7 @@ public class StatisticsCollector {
     private LocalDate from = null;
     private LocalDate to = null;
 
-    public void getStat(LogEntry log, String source){
+    public void getStat(LogEntry log, String source) {
         files.add(source);
         totalRequests++;
         responseSizes.add(log.bytes());
@@ -33,42 +33,38 @@ public class StatisticsCollector {
         uniqueProtocols.add(log.protocol());
         if (from == null || date.isBefore(from)) from = date;
         if (to == null || date.isAfter(to)) to = date;
-
     }
-    public Statistic buildStatistic(){
+
+    public Statistic buildStatistic() {
         double avg = responseSizes.stream().mapToLong(v -> v).average().orElse(0);
         double max = responseSizes.stream().mapToLong(v -> v).max().orElse(0);
         double p95 = percentile95(responseSizes);
         double total = totalRequests;
-        List<RequestPerDate> dateStats =
-            requestsPerDate.entrySet().stream()
+        List<RequestPerDate> dateStats = requestsPerDate.entrySet().stream()
                 .map(e -> new RequestPerDate(
-                    e.getKey(),
-                    LocalDate.parse(e.getKey()).getDayOfWeek().toString(),
-                    e.getValue(),
-                    (e.getValue() * 100.0) / total
-                ))
+                        e.getKey(),
+                        LocalDate.parse(e.getKey()).getDayOfWeek().toString(),
+                        e.getValue(),
+                        (e.getValue() * 100.0) / total))
                 .sorted(Comparator.comparing(RequestPerDate::date))
                 .toList();
         return new Statistic(
-            files.stream().sorted().toList(),
-            totalRequests,
-            new ResponseSizeStats(avg, max, p95),
-            Map.copyOf(resources),
-            Map.copyOf(responseCodes),
-            dateStats,
-            uniqueProtocols.stream().sorted().toList(),
-            from,
-            to
-        );
+                files.stream().sorted().toList(),
+                totalRequests,
+                new ResponseSizeStats(avg, max, p95),
+                Map.copyOf(resources),
+                Map.copyOf(responseCodes),
+                dateStats,
+                uniqueProtocols.stream().sorted().toList(),
+                from,
+                to);
     }
 
     private double percentile95(List<Long> responseSizes) {
         if (responseSizes.isEmpty()) return 0;
         List<Long> copy = new ArrayList<>(responseSizes);
         Collections.sort(copy);
-        int index = (int)Math.ceil(0.95 * copy.size()) - 1;
+        int index = (int) Math.ceil(0.95 * copy.size()) - 1;
         return copy.get(index);
     }
-
 }
