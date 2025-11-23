@@ -36,7 +36,7 @@ public class ArgumentsValidator {
     }
 
     private static void checkDate(LocalDateTime from, LocalDateTime to) {
-        if (from == null || to == null) throw new RuntimeException("дата должна быть задана");
-        if (from.isAfter(to) || to.isBefore(from)) throw new RuntimeException("даты заданы неверно");
+        //if (from == null || to == null) throw new RuntimeException("дата должна быть задана");
+        if (from!= null && to != null && (from.isAfter(to) || to.isBefore(from))) throw new RuntimeException("даты заданы неверно");
     }
 }

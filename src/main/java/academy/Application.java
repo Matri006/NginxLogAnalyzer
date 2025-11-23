@@ -36,13 +36,13 @@ public class Application implements Runnable {
 
     @Option(
             names = {"--from"},
-            required = true,
+            required = false,
             description = "")
     private static LocalDateTime from;
 
     @Option(
             names = {"--to"},
-            required = true,
+            required = false,
             description = "")
     private static LocalDateTime to;
 
