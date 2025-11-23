@@ -6,6 +6,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -24,43 +25,56 @@ public class FileResolver {
     public Map<String, List<String>> resolveMany(List<String> paths) throws IOException {
         Map<String, List<String>> res = new HashMap<>();
         for (String path : paths) {
-            List<String> lines = resolveOne(path);
-            res.put(path, lines);
+            if (path.contains("*")) res.putAll(resolveMask(path));
+            else {
+                List<String> lines = resolveOne(path);
+                res.put(path, lines);
+            }
         }
         return res;
+    }
+
+    private Map<String, List<String>> resolveMask(String pattern) throws IOException {
+        Map<String, List<String>> out = new HashMap<>();
+        Path path = Path.of(pattern);
+        Path dir = path.getParent();
+        if (dir == null) dir = Path.of(".");
+        String mask = path.getFileName().toString();
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, mask)) {
+            for (Path file : stream) {
+                out.put(file.getFileName().toString(), Files.readAllLines(file));
+            }
+        }
+        return out;
     }
 
     private boolean isUrl(String path) {
         return path.startsWith("http://") || path.startsWith("https://");
     }
 
-    private List<String> loadFromUrl(String url) {
+    private List<String> loadFromUrl(String url) throws IOException {
         try {
             HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200)
-                throw new RuntimeException("Ошибка загрузки из " + url + ", код ошибки: " + response.statusCode());
+                throw new IOException("Ошибка загрузки из " + url + ", код ошибки: " + response.statusCode());
             List<String> res = new ArrayList<>();
             for (String line : response.body().split("\n")) {
                 res.add(line);
             }
             return res;
-        } catch (IOException | InterruptedException e) {
-            throw new RuntimeException("Ошибка загрузки файла из " + url, e);
+        } catch (InterruptedException e) {
+            throw new IOException("Ошибка загрузки файла из " + url, e);
         }
     }
 
     private List<String> loadFromFile(String path) throws IOException {
-        try {
-            Path p = Path.of(path);
-            List<String> lines = Files.readAllLines(p, StandardCharsets.UTF_8);
-            List<String> res = new ArrayList<>();
-            for (String line : lines) {
-                res.add(line);
-            }
-            return res;
-        } catch (IOException e) {
-            throw new IOException("Не удалось прочитать файл " + path, e);
+        Path p = Path.of(path);
+        List<String> lines = Files.readAllLines(p, StandardCharsets.UTF_8);
+        List<String> res = new ArrayList<>();
+        for (String line : lines) {
+            res.add(line);
         }
+        return res;
     }
 }
