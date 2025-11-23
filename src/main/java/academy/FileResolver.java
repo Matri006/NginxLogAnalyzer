@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class FileResolver {
     private final HttpClient httpClient = HttpClient.newHttpClient();
@@ -37,13 +38,21 @@ public class FileResolver {
     private Map<String, List<String>> resolveMask(String pattern) throws IOException {
         Map<String, List<String>> out = new HashMap<>();
         Path path = Path.of(pattern);
-        Path dir = path.getParent();
-        if (dir == null) dir = Path.of(".");
+        Path dir = Optional.ofNullable(path.getParent()).orElse(Path.of("."));
         String mask = path.getFileName().toString();
+        boolean found = false;
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, mask)) {
             for (Path file : stream) {
-                out.put(file.getFileName().toString(), Files.readAllLines(file));
+                if (file == null) continue;
+                List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+                out.put(file.getFileName().toString(), lines);
+                found = true;
             }
+        } catch (IOException e) {
+            throw new IOException("Не удалось прочитать файлы по шаблону " + pattern, e);
+        }
+        if (!found) {
+            throw new IOException("Не удалось прочитать файл " + pattern);
         }
         return out;
     }
