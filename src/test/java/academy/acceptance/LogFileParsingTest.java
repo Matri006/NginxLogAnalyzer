@@ -66,14 +66,12 @@ public class LogFileParsingTest {
                         "54.86.157.236 - - [17/May/2015:10:05:43 +0000] \"GET /downloads/product_1 HTTP/1.1\" 304 0 \"-\" \"Debian APT-HTTP/1.3 (0.8.16~exp12ubuntu10.20.1)\"",
                         "80.91.33.133 - - [17/May/2015:10:05:14 +0000] \"GET /downloads/product_1 HTTP/1.1\" 404 337 \"-\" \"Debian APT-HTTP/1.3 (0.8.16~exp12ubuntu10.22)\""));
         StatisticsCollector collector = new StatisticsCollector();
+        collector.setFrom(LocalDate.of(2015, 5, 17));
+        collector.setTo(LocalDate.of(2015, 5, 17));
         NginxLogParser parser = new NginxLogParser();
         Files.lines(log).forEach(line -> {
             parser.parse(line).ifPresent(entry -> {
-                LocalDate date = entry.time().toLocalDate();
-                // фильтр по дате: оставляем только 17 May 2015
-                if (!date.isBefore(LocalDate.of(2015, 5, 17)) && !date.isAfter(LocalDate.of(2015, 5, 17))) {
-                    collector.getStat(entry, "test-log.log");
-                }
+                collector.getStat(entry, "test-log.log");
             });
         });
         Statistic stat = collector.buildStatistic();

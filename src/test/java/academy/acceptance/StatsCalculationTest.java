@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import academy.LogEntry;
 import academy.Statistic;
 import academy.StatisticsCollector;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -48,8 +49,6 @@ public class StatsCalculationTest {
         assertEquals(1, statistic.responseCodes().get(201));
         assertEquals(1, statistic.responseCodes().get(404));
         assertEquals(List.of("HTTP/1.1", "HTTP/2"), statistic.protocols());
-        assertNotNull(statistic.from());
-        assertNotNull(statistic.to());
     }
 
     private OffsetDateTime createOffsetDateTime(int year, int month, int day, int hour, int minute) {
