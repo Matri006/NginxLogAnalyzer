@@ -3,6 +3,7 @@ package academy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
+import java.util.List;
 import picocli.CommandLine;
 
 public class ArgumentsValidator {
@@ -15,6 +16,7 @@ public class ArgumentsValidator {
         checkFormat(args.format());
         checkOutput(args.format(), String.valueOf(args.output()));
         checkDate(args.from(), args.to());
+        checkInputFile(args.paths());
     }
 
     private static void checkFormat(String format) {
@@ -51,5 +53,13 @@ public class ArgumentsValidator {
     private static void checkDate(LocalDateTime from, LocalDateTime to) {
         if (from != null && to != null && (from.isAfter(to) || to.isBefore(from)))
             throw new CommandLine.ParameterException(new CommandLine(new Application()), "даты заданы неверно");
+    }
+
+    private static void checkInputFile(List<String> filenames) {
+        for (String filename : filenames) {
+            if (!(filename.endsWith(".log") || filename.endsWith(".txt")))
+                throw new CommandLine.ParameterException(
+                        new CommandLine(new Application()), "неподдерживаемый формат файла логов");
+        }
     }
 }

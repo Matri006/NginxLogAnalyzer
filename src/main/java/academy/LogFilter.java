@@ -1,21 +1,20 @@
 package academy;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class LogFilter {
-    private final LocalDate from;
-    private final LocalDate to;
+    private final LocalDateTime from;
+    private final LocalDateTime to;
 
     LogFilter(LocalDateTime from, LocalDateTime to) {
-        this.from = from == null ? null : from.toLocalDate();
-        this.to = to == null ? null : to.toLocalDate();
+        this.from = from;
+        this.to = to;
     }
 
     public boolean check(LogEntry entry) {
-        LocalDate date = entry.time().toLocalDate();
-        if (from != null && date.isBefore(from)) return false;
-        if (to != null && date.isAfter(to)) return false;
+        LocalDateTime time = entry.time().toLocalDateTime();
+        if (from != null && time.isBefore(from)) return false;
+        if (to != null && time.isAfter(to)) return false;
         return true;
     }
 }

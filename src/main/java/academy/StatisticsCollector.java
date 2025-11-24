@@ -1,5 +1,6 @@
 package academy;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,7 +24,7 @@ public class StatisticsCollector {
     private LocalDate to = null;
 
     public void getStat(LogEntry log, String source) {
-        files.add(source);
+        files.add(Path.of(source).getFileName().toString());
         totalRequests++;
         responseSizes.add(log.bytes());
         resources.merge(log.resource(), 1L, Long::sum);
@@ -66,8 +67,7 @@ public class StatisticsCollector {
         if (responseSizes.isEmpty()) return 0;
         List<Long> copy = new ArrayList<>(responseSizes);
         Collections.sort(copy);
-        int index = (int) Math.ceil(0.95 * copy.size()) - 1;
-        index = Math.min(index, copy.size() - 1);
+        int index = (int) Math.ceil(0.95 * (copy.size() - 1));
         return copy.get(index);
     }
 }
