@@ -62,16 +62,14 @@ public class Application implements Runnable {
         Arguments arguments = new Arguments(paths, format, output, from, to);
         try {
             ArgumentsValidator.validate(arguments);
-        } catch (IOException e) {
-            throw new ExecutionException(new CommandLine(this), e.getMessage());
-        } catch (RuntimeException e) {
+        } catch (IOException | RuntimeException e) {
             throw new ParameterException(new CommandLine(this), e.getMessage());
         }
         Map<String, List<String>> resolve = null;
         try {
             resolve = resolver.resolveMany(paths);
         } catch (IOException e) {
-            throw new ExecutionException(new CommandLine(this), e.getMessage());
+            throw new ParameterException(new CommandLine(this), e.getMessage());
         }
         Map<String, List<LogEntry>> logs = new HashMap<>();
         LogFilter filter = new LogFilter(from, to);
@@ -104,7 +102,7 @@ public class Application implements Runnable {
         try (BufferedWriter writer = new BufferedWriter(Files.newBufferedWriter(output))) {
             writer.write(report);
         } catch (IOException e) {
-            throw new ExecutionException(new CommandLine(this), e.getMessage());
+            throw new ParameterException(new CommandLine(this), e.getMessage());
         }
     }
 }

@@ -39,17 +39,10 @@ public class FileResolver {
         Path path = Path.of(pattern);
         Path dir = path.getParent();
         if (dir == null) dir = Path.of(".");
-        Path fileName = path.getFileName();
-        if (fileName == null) {
-            throw new IOException("Invalid pattern: " + pattern);
-        }
-        String mask = fileName.toString();
+        String mask = path.getFileName().toString();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, mask)) {
             for (Path file : stream) {
-                Path fileFileName = file.getFileName();
-                if (fileFileName != null) {
-                    out.put(fileFileName.toString(), Files.readAllLines(file));
-                }
+                out.put(file.toString(), Files.readAllLines(file));
             }
         }
         return out;
