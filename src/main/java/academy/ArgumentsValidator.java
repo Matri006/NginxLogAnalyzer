@@ -26,6 +26,9 @@ public class ArgumentsValidator {
     }
 
     private static void checkOutput(String format, String filename) {
+        if (!(filename.endsWith(".json") || filename.endsWith(".md") || filename.endsWith(".adoc")))
+            throw new CommandLine.ParameterException(
+                    new CommandLine(new Application()), "файл доллжен иметь расширение .json or .md or .adoc");
         switch (format) {
             case "json" -> {
                 if (!filename.endsWith(".json"))
@@ -38,8 +41,9 @@ public class ArgumentsValidator {
                             new CommandLine(new Application()), "файл должен иметь расширение .md");
             }
             case "adoc" -> {
-                throw new CommandLine.ParameterException(
-                        new CommandLine(new Application()), "файл должен иметь расширение .adoc");
+                if (!filename.endsWith(".adoc"))
+                    throw new CommandLine.ParameterException(
+                            new CommandLine(new Application()), "файл должен иметь расширение .adoc");
             }
         }
     }
