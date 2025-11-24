@@ -38,7 +38,8 @@ public class StatisticsCollector {
     }
 
     public Statistic buildStatistic() {
-        double avg = responseSizes.stream().mapToLong(v -> v).average().orElse(0);
+        double avg =
+                responseSizes.stream().mapToDouble(Long::doubleValue).average().orElse(0.0);
         double max = responseSizes.stream().mapToLong(v -> v).max().orElse(0);
         double p95 = percentile95(responseSizes);
         double total = totalRequests;
@@ -68,7 +69,7 @@ public class StatisticsCollector {
         if (responseSizes.isEmpty()) return 0;
         List<Long> copy = new ArrayList<>(responseSizes);
         Collections.sort(copy);
-        int index = (int) Math.ceil(0.95 * (copy.size() - 1));
+        int index = (int) Math.ceil(0.95 * copy.size()) - 1;
         return copy.get(index);
     }
 
