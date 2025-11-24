@@ -39,7 +39,11 @@ public class FileResolver {
         Path path = Path.of(pattern);
         Path parent = path.getParent();
         Path dir = parent != null ? parent : Path.of(".");
-        String mask = path.getFileName().toString();
+        Path fileName = path.getFileName();
+        if (fileName == null) {
+            throw new IOException("Непраивльная маска '" + pattern + "'");
+        }
+        String mask = fileName.toString();
         if (dir == null || !Files.isDirectory(dir)) {
             return out;
         }
