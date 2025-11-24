@@ -24,7 +24,10 @@ public class StatisticsCollector {
     private LocalDate to = null;
 
     public void getStat(LogEntry log, String source) {
-        files.add(Path.of(source).getFileName().toString());
+        Path sourcePath = Path.of(source);
+        String fileName =
+                sourcePath.getFileName() != null ? sourcePath.getFileName().toString() : source;
+        files.add(fileName);
         totalRequests++;
         responseSizes.add(log.bytes());
         resources.merge(log.resource(), 1L, Long::sum);
