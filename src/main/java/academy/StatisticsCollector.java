@@ -43,8 +43,9 @@ public class StatisticsCollector {
         List<RequestPerDate> dateStats = requestsPerDate.entrySet().stream()
                 .map(e -> new RequestPerDate(
                         e.getKey(),
-                        LocalDate.parse(e.getKey()).getDayOfWeek().getDisplayName(
-                            java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH),
+                        LocalDate.parse(e.getKey())
+                                .getDayOfWeek()
+                                .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH),
                         e.getValue(),
                         e.getValue() * 100.0 / total))
                 .sorted(Comparator.comparing(RequestPerDate::date))
