@@ -40,7 +40,7 @@ public class FileResolver {
         Path parent = path.getParent();
         Path dir = parent != null ? parent : Path.of(".");
         String mask = path.getFileName().toString();
-        if (!Files.isDirectory(dir)) {
+        if (dir == null || !Files.isDirectory(dir)) {
             return out;
         }
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, mask)) {
