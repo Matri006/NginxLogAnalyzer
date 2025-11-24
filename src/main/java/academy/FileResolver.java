@@ -37,9 +37,12 @@ public class FileResolver {
     private Map<String, List<String>> resolveMask(String pattern) throws IOException {
         Map<String, List<String>> out = new HashMap<>();
         Path path = Path.of(pattern);
-        Path dir = path.getParent();
-        if (dir == null) dir = Path.of(".");
+        Path parent = path.getParent();
+        Path dir = parent != null ? parent : Path.of(".");
         String mask = path.getFileName().toString();
+        if (!Files.isDirectory(dir)) {
+            return out;
+        }
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, mask)) {
             for (Path file : stream) {
                 out.put(file.toString(), Files.readAllLines(file));
