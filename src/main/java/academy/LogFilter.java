@@ -1,6 +1,7 @@
 package academy;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 public class LogFilter {
     private final LocalDateTime from;
@@ -12,9 +13,8 @@ public class LogFilter {
     }
 
     public boolean check(LogEntry entry) {
-        LocalDateTime time = entry.time().toLocalDateTime();
-        if (from != null && time.isBefore(from)) return false;
-        if (to != null && time.isAfter(to)) return false;
+        if (from != null && entry.time().toInstant().isBefore(from.toInstant(ZoneOffset.UTC))) return false;
+        if (to != null && entry.time().toInstant().isAfter(to.toInstant(ZoneOffset.UTC))) return false;
         return true;
     }
 }
