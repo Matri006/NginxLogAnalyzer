@@ -25,8 +25,8 @@ public class StatisticsCollector {
 
     public void getStat(LogEntry log, String source) {
         Path sourcePath = Path.of(source);
-        String fileName =
-                sourcePath.getFileName() != null ? sourcePath.getFileName().toString() : source;
+        Path fileNamePath = sourcePath.getFileName();
+        String fileName = (fileNamePath != null) ? fileNamePath.toString() : source;
         files.add(fileName);
         totalRequests++;
         responseSizes.add(log.bytes());
