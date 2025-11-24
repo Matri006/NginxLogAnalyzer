@@ -1,21 +1,30 @@
 package academy;
 
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 public class LogFilter {
-    private final OffsetDateTime from;
-    private final OffsetDateTime to;
+    private final OffsetDateTime fromUtc;
+    private final OffsetDateTime toUtc;
 
-    public LogFilter(java.time.LocalDateTime from, java.time.LocalDateTime to) {
-        this.from = from == null ? null : from.atOffset(ZoneOffset.UTC);
-        this.to = to == null ? null : to.atOffset(ZoneOffset.UTC);
+    public LogFilter(LocalDateTime from, LocalDateTime to) {
+        ZoneId localZone = ZoneId.systemDefault();
+
+        this.fromUtc =
+                from == null ? null : from.atZone(localZone).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
+
+        this.toUtc = to == null ? null : to.atZone(localZone).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
     }
 
     public boolean check(LogEntry entry) {
-        OffsetDateTime time = entry.time().withOffsetSameInstant(ZoneOffset.UTC);
-        if (from != null && time.isBefore(from)) return false;
-        if (to != null && time.isAfter(to)) return false;
+
+        OffsetDateTime logTimeUtc = entry.time().withOffsetSameInstant(ZoneOffset.UTC);
+
+        if (fromUtc != null && logTimeUtc.isBefore(fromUtc)) return false;
+        if (toUtc != null && logTimeUtc.isAfter(toUtc)) return false;
+
         return true;
     }
 }
