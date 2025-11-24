@@ -24,6 +24,9 @@ public class StatisticsCollector {
     private LocalDate to = null;
 
     public void getStat(LogEntry log, String source) {
+        LocalDate entryDate = log.time().toLocalDate();
+        if (from != null && entryDate.isBefore(from)) return;
+        if (to != null && entryDate.isAfter(to)) return;
         Path sourcePath = Path.of(source);
         Path fileNamePath = sourcePath.getFileName();
         String fileName = (fileNamePath != null) ? fileNamePath.toString() : source;
