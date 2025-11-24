@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import academy.LogEntry;
 import academy.Statistic;
 import academy.StatisticsCollector;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
