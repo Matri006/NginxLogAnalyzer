@@ -1,6 +1,7 @@
 package academy;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
@@ -25,7 +26,7 @@ public class NginxLogParser {
         try {
             String ip = matcher.group("ip");
             String timeStr = matcher.group("time");
-            OffsetDateTime time = OffsetDateTime.parse(timeStr, TIME_FORMAT);
+            OffsetDateTime time = OffsetDateTime.parse(timeStr, TIME_FORMAT).withOffsetSameInstant(ZoneOffset.UTC);
             String method = matcher.group("method");
             String resource = matcher.group("resource");
             String protocol = matcher.group("protocol");
