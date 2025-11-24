@@ -88,7 +88,9 @@ public class Application implements Runnable {
         }
         for (Map.Entry<String, List<LogEntry>> entry : logs.entrySet()) {
             for (LogEntry log : entry.getValue()) {
-                collector.getStat(log, entry.getKey());
+                if (filter.check(log)) {
+                    collector.getStat(log, entry.getKey());
+                }
             }
         }
         Statistic statistic = collector.buildStatistic();
