@@ -35,8 +35,6 @@ public class StatisticsCollector {
         LocalDate date = log.time().toLocalDate();
         requestsPerDate.merge(date.toString(), 1L, Long::sum);
         uniqueProtocols.add(log.protocol());
-        if (from == null || date.isBefore(from)) from = date;
-        if (to == null || date.isAfter(to)) to = date;
     }
 
     public Statistic buildStatistic() {
@@ -72,5 +70,13 @@ public class StatisticsCollector {
         Collections.sort(copy);
         int index = (int) Math.ceil(0.95 * (copy.size() - 1));
         return copy.get(index);
+    }
+
+    public void setFrom(LocalDate from) {
+        this.from = from;
+    }
+
+    public void setTo(LocalDate to) {
+        this.to = to;
     }
 }

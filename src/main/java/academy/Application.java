@@ -64,6 +64,8 @@ public class Application implements Runnable {
         } catch (IOException | RuntimeException e) {
             throw new ParameterException(new CommandLine(this), e.getMessage());
         }
+        collector.setFrom(from == null ? null : from.toLocalDate());
+        collector.setTo(to == null ? null : to.toLocalDate());
         Map<String, List<String>> resolve = null;
         try {
             resolve = resolver.resolveMany(paths);
