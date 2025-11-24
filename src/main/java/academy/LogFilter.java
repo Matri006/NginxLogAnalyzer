@@ -8,8 +8,8 @@ public class LogFilter {
     private final OffsetDateTime to;
 
     LogFilter(LocalDateTime from, LocalDateTime to) {
-        this.from = from == null ? null : from.atOffset(java.time.ZoneOffset.UTC);
-        this.to = to == null ? null : to.atOffset(java.time.ZoneOffset.UTC);
+        this.from = from == null ? null : from.atOffset(OffsetDateTime.now().getOffset());
+        this.to = to == null ? null : to.atOffset(OffsetDateTime.now().getOffset());
     }
 
     public boolean check(LogEntry entry) {
