@@ -5,11 +5,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -76,21 +74,12 @@ public class Application implements Runnable {
         LogFilter filter = new LogFilter(from, to);
         for (Map.Entry<String, List<String>> entry : resolve.entrySet()) {
             String source = entry.getKey();
-            List<LogEntry> sourceLogs = new ArrayList<>();
             for (String line : entry.getValue()) {
-                Optional<LogEntry> parsed = nginxLogParser.parse(line);
-                if (parsed.isPresent()) {
-                    LogEntry log = parsed.orElseThrow();
-                    if (filter.check(log)) sourceLogs.add(log);
-                }
-            }
-            logs.put(source, sourceLogs);
-        }
-        for (Map.Entry<String, List<LogEntry>> entry : logs.entrySet()) {
-            for (LogEntry log : entry.getValue()) {
-                if (filter.check(log)) {
-                    collector.getStat(log, entry.getKey());
-                }
+                nginxLogParser.parse(line).ifPresent(log -> {
+                    if (filter.check(log)) {
+                        collector.getStat(log, source);
+                    }
+                });
             }
         }
         Statistic statistic = collector.buildStatistic();
