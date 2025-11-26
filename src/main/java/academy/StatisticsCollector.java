@@ -41,10 +41,10 @@ public class StatisticsCollector {
     }
 
     public Statistic buildStatistic() {
-        double avg =
-                responseSizes.stream().mapToDouble(Long::doubleValue).average().orElse(0.0);
+        double avg = round2(
+                responseSizes.stream().mapToDouble(Long::doubleValue).average().orElse(0.0));
         double max = responseSizes.stream().mapToLong(v -> v).max().orElse(0);
-        double p95 = percentile95(responseSizes);
+        double p95 = round2(percentile95(responseSizes));
         double total = totalRequests;
         List<RequestPerDate> dateStats = requestsPerDate.entrySet().stream()
                 .map(e -> new RequestPerDate(
@@ -72,8 +72,10 @@ public class StatisticsCollector {
         if (responseSizes.isEmpty()) return 0;
         List<Long> copy = new ArrayList<>(responseSizes);
         Collections.sort(copy);
-        int index = (int) Math.ceil(0.95 * copy.size());
-        if (index >= copy.size()) index = copy.size() - 1;
+        int n = copy.size();
+        int index = (int) Math.ceil(0.95 * n) - 1;
+        if (index < 0) index = 0;
+        if (index >= n) index = n - 1;
         return copy.get(index);
     }
 
@@ -83,5 +85,9 @@ public class StatisticsCollector {
 
     public void setTo(LocalDate to) {
         this.to = to;
+    }
+
+    private static double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
     }
 }
