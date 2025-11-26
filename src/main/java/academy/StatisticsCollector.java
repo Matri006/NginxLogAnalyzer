@@ -53,7 +53,7 @@ public class StatisticsCollector {
                                 .getDayOfWeek()
                                 .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH),
                         e.getValue(),
-                        e.getValue() * 100.0 / total))
+                        round2(e.getValue() * 100.0 / total)))
                 .sorted(Comparator.comparing(RequestPerDate::date))
                 .toList();
         return new Statistic(
