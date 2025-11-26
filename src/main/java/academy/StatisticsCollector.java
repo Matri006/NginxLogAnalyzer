@@ -73,8 +73,7 @@ public class StatisticsCollector {
         List<Long> copy = new ArrayList<>(responseSizes);
         Collections.sort(copy);
         int n = copy.size();
-        int index = (int) Math.ceil(0.95 * n) - 1;
-        if (index < 0) index = 0;
+        int index = (int) Math.floor(0.95 * n);
         if (index >= n) index = n - 1;
         return copy.get(index);
     }
