@@ -14,10 +14,15 @@ public class NginxLogParser {
     private static final Pattern LOG_PATTERN = Pattern.compile("(?<ip>\\S+) - - \\[(?<time>[^\\]]+)\\] "
             + "\"(?<method>\\S+) (?<resource>\\S+) (?<protocol>\\S+)\" " + "(?<status>\\d{3}) (?<size>\\d+|-)");
     private static final DateTimeFormatter TIME_FORMAT =
-            DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
+            DateTimeFormatter.ofPattern("d/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH);
 
     public Optional<LogEntry> parse(String line) {
         line = line.replace("\uFEFF", "").trim();
+        if (line.contains("01/May/2015")) {
+            System.out.println("PARSING 2015-05-01 LINE: " + line);
+            System.out.println("LINE LENGTH: " + line.length());
+            System.out.println("FIRST 10 CHARS: '" + line.substring(0, Math.min(10, line.length())) + "'");
+        }
         Matcher matcher = LOG_PATTERN.matcher(line);
         if (!matcher.find()) {
             // log.warn("Пропущена неверная строка: " + line);

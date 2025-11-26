@@ -69,14 +69,11 @@ public class Application implements Runnable {
         } catch (IOException e) {
             throw new ParameterException(new CommandLine(this), e.getMessage());
         }
-        LogFilter filter = new LogFilter(from, to);
         for (Map.Entry<String, List<String>> entry : resolve.entrySet()) {
             String source = entry.getKey();
             for (String line : entry.getValue()) {
                 nginxLogParser.parse(line).ifPresent(log -> {
-                    if (filter.check(log)) {
-                        collector.getStat(log, source);
-                    }
+                    collector.getStat(log, source);
                 });
             }
         }
