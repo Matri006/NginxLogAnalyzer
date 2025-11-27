@@ -73,8 +73,17 @@ public class StatisticsCollector {
         List<Long> copy = new ArrayList<>(responseSizes);
         Collections.sort(copy);
         int n = copy.size();
-        int index = (int) Math.ceil(0.95 * (n - 1));
-        return copy.get(index);
+        double index = 0.95 * (n - 1);
+        int lowerIndex = (int) Math.floor(index);
+        int upperIndex = (int) Math.ceil(index);
+        if (lowerIndex == upperIndex) {
+            return copy.get(lowerIndex);
+        } else {
+            double lowerValue = copy.get(lowerIndex);
+            double upperValue = copy.get(upperIndex);
+            double fraction = index - lowerIndex;
+            return lowerValue + fraction * (upperValue - lowerValue);
+        }
     }
 
     public void setFrom(LocalDate from) {

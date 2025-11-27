@@ -41,7 +41,7 @@ public class StatsCalculationTest {
         assertEquals(3L, statistic.totalRequestCount());
         assertEquals(833.33, statistic.responseSizeInBytes().average(), 0.01);
         assertEquals(1500.0, statistic.responseSizeInBytes().max());
-        assertEquals(1500.0, statistic.responseSizeInBytes().p95());
+        assertEquals(1430.0, statistic.responseSizeInBytes().p95());
         assertEquals(2, statistic.resources().get("/index.html"));
         assertEquals(1, statistic.resources().get("/api/data"));
         assertEquals(1, statistic.responseCodes().get(200));
