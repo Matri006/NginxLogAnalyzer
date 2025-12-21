@@ -45,6 +45,7 @@ public class JsonFormatter implements Formatter {
         files.forEach(array::add);
         return array;
     }
+
     private ObjectNode createResponseSizeNode(ResponseSizeStats responseSize) {
         ObjectNode node = mapper.createObjectNode();
         node.put("average", responseSize.average());
@@ -52,6 +53,7 @@ public class JsonFormatter implements Formatter {
         node.put("p95", responseSize.p95());
         return node;
     }
+
     private ArrayNode createResourcesArray(Map<String, Long> resources) {
         ArrayNode array = mapper.createArrayNode();
         resources.forEach((resource, count) -> {
@@ -62,6 +64,7 @@ public class JsonFormatter implements Formatter {
         });
         return array;
     }
+
     private ArrayNode createResponseCodesArray(Map<Integer, Long> responseCodes) {
         ArrayNode array = mapper.createArrayNode();
         responseCodes.forEach((code, count) -> {
@@ -72,6 +75,7 @@ public class JsonFormatter implements Formatter {
         });
         return array;
     }
+
     private ArrayNode createRequestsPerDateArray(List<RequestPerDate> requestsPerDate) {
         ArrayNode array = mapper.createArrayNode();
         requestsPerDate.forEach(request -> {
@@ -84,10 +88,10 @@ public class JsonFormatter implements Formatter {
         });
         return array;
     }
+
     private ArrayNode createProtocolsArray(List<String> protocols) {
         ArrayNode array = mapper.createArrayNode();
         protocols.forEach(array::add);
         return array;
     }
-
 }
