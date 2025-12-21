@@ -1,5 +1,8 @@
 package academy;
 
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -10,7 +13,7 @@ import java.util.regex.Pattern;
 
 public class NginxLogParser {
 
-    // private static final Logger log = LogManager.getLogger(NginxLogParser.class);
+    private static final Logger log = LoggerFactory.getLogger(NginxLogParser.class);
     private static final Pattern LOG_PATTERN = Pattern.compile("(?<ip>\\S+) - - \\[(?<time>[^\\]]+)\\] "
             + "\"(?<method>\\S+) (?<resource>\\S+) (?<protocol>\\S+)\" " + "(?<status>\\d{3}) (?<size>\\d+|-)");
     private static final DateTimeFormatter TIME_FORMAT =
@@ -18,14 +21,9 @@ public class NginxLogParser {
 
     public Optional<LogEntry> parse(String line) {
         line = line.replace("\uFEFF", "").trim();
-        if (line.contains("01/May/2015")) {
-            System.out.println("PARSING 2015-05-01 LINE: " + line);
-            System.out.println("LINE LENGTH: " + line.length());
-            System.out.println("FIRST 10 CHARS: '" + line.substring(0, Math.min(10, line.length())) + "'");
-        }
         Matcher matcher = LOG_PATTERN.matcher(line);
         if (!matcher.find()) {
-            // log.warn("Пропущена неверная строка: " + line);
+            log.warn("Пропущена неверная строка: " + line);
             return Optional.empty();
         }
         try {
@@ -40,7 +38,7 @@ public class NginxLogParser {
             long bytes = "-".equals(sizeStr) ? 0L : Long.parseLong(sizeStr);
             return Optional.of(new LogEntry(ip, time, method, resource, protocol, status, bytes));
         } catch (Exception e) {
-            // log.warn("Ошибка парсинга строки: " + line, e);
+            log.warn("Ошибка парсинга строки: " + line, e);
             return Optional.empty();
         }
     }
